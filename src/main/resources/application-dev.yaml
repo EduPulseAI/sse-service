@@ -4,7 +4,7 @@ logging:
     xyz:
       catuns:
         edupulse:
-          gateway: debug
+          sse: debug
 management:
   endpoint:
     health:
@@ -13,3 +13,5 @@ management:
     web:
       exposure:
         include: "*"
+server:
+  port: 8083

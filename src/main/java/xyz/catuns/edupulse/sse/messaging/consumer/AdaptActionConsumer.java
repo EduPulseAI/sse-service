@@ -27,7 +27,8 @@ public class AdaptActionConsumer {
     public AdaptActionConsumer(
             EventRoutingService routingService,
             Timer kafkaProcessingTimer,
-            Counter kafkaDeserializationErrorCounter) {
+            Counter kafkaDeserializationErrorCounter
+    ) {
         this.routingService = routingService;
         this.kafkaProcessingTimer = kafkaProcessingTimer;
         this.kafkaDeserializationErrorCounter = kafkaDeserializationErrorCounter;
@@ -39,13 +40,13 @@ public class AdaptActionConsumer {
      */
     @KafkaListener(
             topics = "${app.kafka.topics.adapt}",
-            containerFactory = "kafkaListenerContainerFactory",
-//            containerFactory = "adaptActionListenerContainerFactory",
+            containerFactory = "kafkaStringSpecificRecordListenerContainerFactory",
             groupId = "${spring.kafka.consumer.group-id}"
     )
     public void consumeAdaptAction(
             ConsumerRecord<String, AdaptAction> record,
-            Acknowledgment acknowledgment) {
+            Acknowledgment acknowledgment
+    ) {
 
         kafkaProcessingTimer.record(() -> {
             try {

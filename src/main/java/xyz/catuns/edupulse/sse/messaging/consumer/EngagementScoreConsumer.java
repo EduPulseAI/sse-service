@@ -2,11 +2,15 @@ package xyz.catuns.edupulse.sse.messaging.consumer;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Timer;
+import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 import xyz.catuns.edupulse.common.messaging.events.engagement.EngagementScore;
 import xyz.catuns.edupulse.sse.service.EventRoutingService;
@@ -16,6 +20,7 @@ import xyz.catuns.edupulse.sse.service.EventRoutingService;
  * Listens to the engagement topic and routes events to SSE connections.
  */
 @Component
+@RequiredArgsConstructor
 public class EngagementScoreConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(EngagementScoreConsumer.class);
@@ -24,14 +29,6 @@ public class EngagementScoreConsumer {
     private final Timer kafkaProcessingTimer;
     private final Counter kafkaDeserializationErrorCounter;
 
-    public EngagementScoreConsumer(
-            EventRoutingService routingService,
-            Timer kafkaProcessingTimer,
-            Counter kafkaDeserializationErrorCounter) {
-        this.routingService = routingService;
-        this.kafkaProcessingTimer = kafkaProcessingTimer;
-        this.kafkaDeserializationErrorCounter = kafkaDeserializationErrorCounter;
-    }
 
     /**
      * Consumes EngagementScore events from Kafka.
@@ -39,22 +36,21 @@ public class EngagementScoreConsumer {
      */
     @KafkaListener(
             topics = "${app.kafka.topics.engagement}",
-            containerFactory = "kafkaListenerContainerFactory",
-//            containerFactory = "engagementListenerContainerFactory",
+            containerFactory = "kafkaStringSpecificRecordListenerContainerFactory",
             groupId = "${spring.kafka.consumer.group-id}"
     )
     public void consumeEngagementScore(
-            ConsumerRecord<String, EngagementScore> record,
+            @Payload EngagementScore engagementScore,
+            @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
+            @Header(KafkaHeaders.OFFSET) long offset,
             Acknowledgment acknowledgment
     ) {
         kafkaProcessingTimer.record(() -> {
             try {
-                EngagementScore engagementScore = record.value();
-
                 if (engagementScore == null) {
                     log.warn("Received null EngagementScore from partition {} offset {}",
-                            record.partition(),
-                            record.offset());
+                            partition,
+                            offset);
                     acknowledgment.acknowledge();
                     return;
                 }
@@ -76,8 +72,8 @@ public class EngagementScoreConsumer {
 
             } catch (Exception e) {
                 log.error("Error processing EngagementScore from partition {} offset {}",
-                        record.partition(),
-                        record.offset(),
+                        partition,
+                        offset,
                         e);
 
                 kafkaDeserializationErrorCounter.increment();

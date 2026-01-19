@@ -4,4 +4,6 @@ logging:
     xyz:
       catuns:
         edupulse:
-          gateway: debug
+          sse: debug
+server:
+  port: 8083
