@@ -1,4 +1,4 @@
-package xyz.catuns.edupulse.gateway.config;
+package xyz.catuns.edupulse.sse.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
@@ -22,7 +22,6 @@ class KafkaConfig {
     @Bean
     public ProducerFactory<String, Object> producerFactory(KafkaProperties kafkaProperties) {
         Map<String, Object> config = kafkaProperties.buildProducerProperties();
-        // additional ProducerFactory properties;
         return new DefaultKafkaProducerFactory<>(config);
     }
 
@@ -30,5 +29,4 @@ class KafkaConfig {
     public KafkaTemplate<String, Object> kafkaTemplate(ProducerFactory<String, Object> producerFactory) {
         return new KafkaTemplate<>(producerFactory);
     }
-
 }

@@ -1,4 +1,4 @@
-package xyz.catuns.edupulse.gateway.config.properties;
+package xyz.catuns.edupulse.sse.config.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

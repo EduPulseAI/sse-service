@@ -1,4 +1,4 @@
-package xyz.catuns.edupulse.gateway.config;
+package xyz.catuns.edupulse.sse.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
@@ -6,9 +6,13 @@ import io.swagger.v3.oas.models.info.Info;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import xyz.catuns.edupulse.gateway.config.properties.AppProperties;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import xyz.catuns.edupulse.sse.config.properties.AppProperties;
 
 @Configuration
+@EnableAsync
+@EnableScheduling
 @EnableConfigurationProperties(AppProperties.class)
 class AppConfig {
 
