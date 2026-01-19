@@ -9,4 +9,4 @@ logging:
     xyz:
       catuns:
         edupulse:
-          gateway: info
+          sse: info

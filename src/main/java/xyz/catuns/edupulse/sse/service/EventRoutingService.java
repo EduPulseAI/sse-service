@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import xyz.catuns.edupulse.common.messaging.events.EventEnvelope;
 import xyz.catuns.edupulse.common.messaging.events.adapt.AdaptAction;
 import xyz.catuns.edupulse.common.messaging.events.engagement.EngagementScore;
+import xyz.catuns.edupulse.common.messaging.events.session.SessionEvent;
 import xyz.catuns.edupulse.sse.domain.dto.EventType;
 import xyz.catuns.edupulse.sse.domain.model.SessionKey;
 import xyz.catuns.edupulse.sse.domain.model.SseConnection;
@@ -137,6 +138,18 @@ public class EventRoutingService {
                 connectionManager.getTotalConnectionCount(),
                 connectionManager.getActiveSessionCount()
         );
+    }
+
+    public void routeSessionEvent(SessionEvent sessionEvent) {
+        EventEnvelope envelope = sessionEvent.getEnvelope();
+        SessionKey sessionKey = extractSessionKey(envelope);
+
+        log.debug("Routing session event {} for session {}",
+                envelope.getId(),
+                sessionKey.toCacheKey());
+
+        SseEvent sseEvent = new SseEvent(EventType.HEARTBEAT, sessionEvent);
+        routeToSession(sessionKey, sseEvent);
     }
 
     /**
