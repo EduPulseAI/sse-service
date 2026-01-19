@@ -18,7 +18,6 @@ import xyz.catuns.edupulse.sse.exception.handler.SseErrorHandler;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Service for managing SseEmitter lifecycle and sending events.
@@ -207,8 +206,8 @@ public class SseEmitterService {
      */
     private record ConnectionInfo(
             String connectionId,
-            UUID studentId,
-            UUID sessionId,
+            String studentId,
+            String sessionId,
             long connectedAt
     ) {
     }

@@ -50,8 +50,8 @@ public class SseController {
             produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
     public SseEmitter streamEvents(
-            @PathVariable UUID studentId,
-            @PathVariable UUID sessionId,
+            @PathVariable String studentId,
+            @PathVariable String sessionId,
             @RequestHeader(value = "Last-Event-ID", required = false) String lastEventId,
             HttpServletRequest request
     ) {

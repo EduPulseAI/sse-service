@@ -1,10 +1,8 @@
 package xyz.catuns.edupulse.sse.domain.model;
 
-import java.util.UUID;
-
-public record SessionKey(UUID studentId, UUID sessionId) {
+public record SessionKey(String studentId, String sessionId) {
 
     public String toCacheKey() {
-        return studentId.toString() + ":" + sessionId.toString();
+        return studentId + ":" + sessionId;
     }
 }

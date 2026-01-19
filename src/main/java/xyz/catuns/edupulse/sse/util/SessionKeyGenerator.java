@@ -2,7 +2,6 @@ package xyz.catuns.edupulse.sse.util;
 
 import xyz.catuns.edupulse.sse.domain.model.SessionKey;
 
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 public class SessionKeyGenerator {
@@ -21,9 +20,9 @@ public class SessionKeyGenerator {
      * Creates a SessionKey from studentId and sessionId.
      * Validates format and throws IllegalArgumentException if invalid.
      */
-    public static SessionKey createKey(UUID studentId, UUID sessionId) {
-        validateId(studentId.toString(), "studentId");
-        validateId(sessionId.toString(), "sessionId");
+    public static SessionKey createKey(String studentId, String sessionId) {
+        validateId(studentId, "studentId");
+        validateId(sessionId, "sessionId");
         return new SessionKey(studentId, sessionId);
     }
 
@@ -43,7 +42,7 @@ public class SessionKeyGenerator {
             );
         }
 
-        return createKey(UUID.fromString(parts[0]), UUID.fromString(parts[1]));
+        return createKey(parts[0], parts[1]);
     }
 
     /**

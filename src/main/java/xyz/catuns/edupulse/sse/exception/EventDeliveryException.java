@@ -19,8 +19,8 @@ public class EventDeliveryException extends SseException {
         super(
                 String.format(
                         "Failed to deliver event %s (type: %s) to session %s",
-                        event.id(),
-                        event.type(),
+                        event.getEventId(),
+                        event.getEventType(),
                         sessionKey.toCacheKey()
                 ),
                 EVENT_DELIVERY_FAILED,

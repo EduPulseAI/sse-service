@@ -1,9 +1,21 @@
 app:
+  sse:
+    # SSE heartbeat interval in milliseconds
+    heartbeat-interval: 30000
+    # Maximum number of concurrent SSE connections per session
+    max-connections-per-session: 5
+    # Timeout for inactive connections (milliseconds)
+    connection-timeout: 600000
+    # Enable event buffering for reconnection
+    enable-buffering: true
+    # Buffer size for missed events
+    buffer-size: 50
   kafka:
     partitions: 1
     topics:
-      appTopic: real-time-gateway-events
-    replicas: 1
+      engagement: engagement.scores
+      adapt: adapt.actions
+    replicas: 3
   open-api:
     description: @project.description@
     title: @project.name@
@@ -12,38 +24,37 @@ spring:
   application:
     name: real-time-gateway
   kafka:
-    producer:
-      retries: 10
-      acks: all
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      properties:
-        request:
-          timeout:
-            ms: 30000
-        delivery:
-          timeout: 60000
-        max:
-          inflight:
-            requests:
-              per:
-                connection: 5
-        linger:
-          ms: 0
-        enable:
-          idempotence: true
+    properties:
+      # Confluent security
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username='${KAFKA_API_KEY}' password='${KAFKA_API_SECRET}';
+
+      # Schema Registry auth
+      basic.auth.credentials.source: USER_INFO
+      schema.registry.basic.auth.user.info: ${SCHEMA_REGISTRY_API_KEY}:${SCHEMA_REGISTRY_API_SECRET}
+      schema.registry.url: ${SCHEMA_REGISTRY_URL}
     bootstrap-servers: ${BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       group-id: real-time-gateway-group
       properties:
-        spring:
-          json:
-            trusted:
-              packages: xyz.catuns.edupulse.gateway.*
+        spring.json.trusted.packages: xyz.catuns.edupulse.common.*
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
   profiles:
     active: dev
-jwt:
-  secret: ${JWT_SECRET}
-  issuer: ${spring.application.name}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true

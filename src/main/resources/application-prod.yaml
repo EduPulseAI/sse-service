@@ -7,3 +7,7 @@ logging:
       catuns:
         edupulse:
           gateway: info
+management:
+  endpoint:
+    health:
+      show-details: never
