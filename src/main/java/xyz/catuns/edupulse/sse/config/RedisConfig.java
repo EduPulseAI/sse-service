@@ -1,48 +1,58 @@
 package xyz.catuns.edupulse.sse.config;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
-import org.springframework.data.redis.connection.lettuce.LettucePoolingClientConfiguration;
 
 import java.time.Duration;
 
 @Configuration
-@RequiredArgsConstructor
 public class RedisConfig {
 
-    private final RedisProperties redisProperties;
+    @Value("${spring.data.redis.host:localhost}")
+    private String redisHost;
+
+    @Value("${spring.data.redis.port:6379}")
+    private int redisPort;
+
+    @Value("${spring.data.redis.password:}")
+    private String redisPassword;
+
+    @Value("${spring.data.redis.ssl.enabled:false}")
+    private boolean sslEnabled;
 
     /**
-     * Redis connection factory with connection pooling.
+     * Redis connection factory configured for GCP Memorystore with SSL support.
      */
-//    @Bean
-    public RedisConnectionFactory redisConnectionFactory() {
-        // Standalone configuration
+    @Bean
+    public LettuceConnectionFactory redisConnectionFactory() {
         RedisStandaloneConfiguration redisConfig = new RedisStandaloneConfiguration();
-        redisConfig.setHostName(redisProperties.getHost());
-        redisConfig.setPort(redisProperties.getPort());
-        redisConfig.setDatabase(redisProperties.getDatabase());
-
-        if (redisProperties.getPassword() != null && !redisProperties.getPassword().isEmpty()) {
-            redisConfig.setPassword(RedisPassword.of(redisProperties.getPassword()));
+        redisConfig.setHostName(redisHost);
+        redisConfig.setPort(redisPort);
+        if (redisPassword != null && !redisPassword.isEmpty()) {
+            redisConfig.setPassword(redisPassword);
         }
 
-        // Connection pooling configuration
-        LettucePoolingClientConfiguration poolConfig = LettucePoolingClientConfiguration.builder()
-                .commandTimeout(Duration.ofMillis(redisProperties.getConnectTimeout().toMillis()))
-//                .poolConfig(redisProperties.getLettuce().getPool())
-                .build();
+        LettuceClientConfiguration clientConfig;
+        if (sslEnabled) {
+            // Configure SSL for GCP Memorystore with peer verification disabled
+            // This is acceptable since traffic is within a private VPC via VPC connector
+            clientConfig = LettuceClientConfiguration.builder()
+                    .commandTimeout(Duration.ofSeconds(2))
+                    .shutdownTimeout(Duration.ofMillis(100))
+                    .useSsl()
+                    .disablePeerVerification()
+                    .build();
+        } else {
+            clientConfig = LettuceClientConfiguration.builder()
+                    .commandTimeout(Duration.ofSeconds(2))
+                    .shutdownTimeout(Duration.ofMillis(100))
+                    .build();
+        }
 
-        LettuceConnectionFactory factory = new LettuceConnectionFactory(redisConfig, poolConfig);
-        factory.setShareNativeConnection(true);
-        factory.setValidateConnection(true);
-
-        return factory;
+        return new LettuceConnectionFactory(redisConfig, clientConfig);
     }
-
 }
