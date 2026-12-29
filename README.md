@@ -109,10 +109,10 @@ app:
 ### Docker Build
 
 ```bash
-./mvnw spring-boot:build-image
+docker build --build-context common=../common -t sse-service .
 ```
 
-Or using the project Makefile from `backend/`:
+Or using the project Makefile from the EduPulse repository root:
 
 ```bash
 make docker-build-sse-service
